@@ -10,7 +10,8 @@
     Any status → Delete, which asks first (the engine has no confirm= on
     buttons) and answers with _request_deleted over the row.
 
-    "Add to library?" (ticked to start) and the reply go with whichever
+    "Add to library?" starts the way the host last left it (their
+    add_to_library_default, saved with each answer) and the reply go with whichever
     button is tapped (they sit in the same <form>). Added puts the title in
     the library only while the box is ticked; the hidden add_sent field lets
     the server tell an unticked box from a post that has no box at all. The
@@ -95,7 +96,7 @@
             </inline-content>
 
             <input type="hidden" name="add_sent" value="1"/>
-            <checkbox name="add" checked="true" label="Add to library?" style="mt-10"/>
+            <checkbox name="add" checked="{{ ($current_host?->add_to_library_default ?? true) ? 'true' : 'false' }}" label="Add to library?" style="mt-10"/>
 
             <textarea
                 name="reply"

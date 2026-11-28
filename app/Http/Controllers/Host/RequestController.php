@@ -64,6 +64,7 @@ class RequestController extends Controller
         if ($error) {
             return $this->row($suggestion, $error);
         }
+        $this->rememberBox($host, $request);
 
         if ($suggestion->status === MediaRequest::STATUS_PENDING && ! $suggestion->up_next_at) {
             $suggestion->forceFill(['up_next_at' => now()] + $this->replyFields($reply))->save();
@@ -87,6 +88,7 @@ class RequestController extends Controller
         if ($error) {
             return $this->row($suggestion, $error);
         }
+        $this->rememberBox($host, $request);
         $add = $this->addToLibrary($request);
 
         if ($suggestion->status !== MediaRequest::STATUS_FULFILLED) {
@@ -121,6 +123,7 @@ class RequestController extends Controller
         if ($error) {
             return $this->row($suggestion, $error);
         }
+        $this->rememberBox($host, $request);
 
         if ($suggestion->status === MediaRequest::STATUS_PENDING) {
             $suggestion->forceFill(['status' => MediaRequest::STATUS_DECLINED] + $this->replyFields($reply))->save();
@@ -130,6 +133,22 @@ class RequestController extends Controller
         }
 
         return $this->row($suggestion);
+    }
+
+    /**
+     * Keep how the host left "Add to library?" on this answer (In progress,
+     * Added or Declined all send it), so every suggestion's box starts that
+     * way from now on, across launches, until they change it.
+     */
+    private function rememberBox(Client $host, Request $request): void
+    {
+        if (! $request->filled('add_sent')) {
+            return; // not from the row's form: nothing to remember
+        }
+        $ticked = $this->addToLibrary($request);
+        if ($host->add_to_library_default !== $ticked) {
+            $host->forceFill(['add_to_library_default' => $ticked])->save();
+        }
     }
 
     /**

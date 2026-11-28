@@ -30,6 +30,7 @@ class Client extends Model
     protected $hidden = ['reconnect_code', 'reconnect_code_hash'];
 
     protected $casts = [
+        'add_to_library_default' => 'boolean',
         'revoked_at' => 'datetime',
         'disconnected_at' => 'datetime',
         'last_seen_at' => 'datetime',
